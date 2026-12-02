@@ -1,0 +1,184 @@
+/* The extra panel (ExtraPanel.tsx): a bottom drawer over the timeline in a narrow widget, a column
+   right of it in a wide one. The layout itself (.timeline-layout, .timeline-main) is in styles.css. */
+
+.extra-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg);
+  outline: none;
+}
+
+/* split: a column right of the timeline */
+.timeline-layout[data-mode="split"] > .extra-panel {
+  grid-column: 2;
+  grid-row: 1;
+  border-inline-start: 1px solid var(--border);
+}
+
+/* drawer: a sheet from the bottom, over a scrim */
+.timeline-layout[data-mode="drawer"] > .extra-panel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
+  height: min(80%, 560px);
+  border-start-start-radius: var(--r-3);
+  border-start-end-radius: var(--r-3);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  box-shadow: var(--shadow);
+}
+.extra-panel-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--scrim);
+}
+.extra-panel-handle {
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin-top: var(--sp-3);
+  border-radius: var(--r-round);
+  background: var(--border);
+}
+
+.extra-panel-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);
+}
+.timeline-layout[data-mode="split"] .extra-panel-header {
+  border-bottom: 1px solid var(--border);
+}
+.extra-panel-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-m);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.extra-panel-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-round);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.extra-panel-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.extra-panel-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.timeline-layout[data-mode="split"] .extra-panel-body {
+  padding-top: var(--sp-4);
+}
+
+/* Motion. With the View Transitions API (ExtraPanel.tsx names the elements only while a transition
+   runs, data-vt on the layout): the panel slides in and out, the scrim fades, the morphing cards
+   fly over both with the default group animation (position and size). The rest of the page (the
+   timeline getting narrower in a split) changes at once: a crossfade would show it twice. Durations
+   are tokens: 0 under reduced motion. Every rule is scoped to this transition (`:root:has(…[data-vt])`),
+   so other view transitions of the widget keep the browser's defaults. */
+.timeline-layout[data-vt] > .extra-panel {
+  view-transition-name: xp-panel;
+}
+.timeline-layout[data-vt] > .extra-panel-scrim {
+  view-transition-name: xp-scrim;
+}
+:root:has(.timeline-layout[data-vt][data-mode="drawer"]) {
+  --xp-from: translateY(100%);
+}
+:root:has(.timeline-layout[data-vt][data-mode="split"]) {
+  --xp-from: translateX(100%);
+}
+:root:has(.timeline-layout[data-vt])::view-transition-group(*),
+:root:has(.timeline-layout[data-vt])::view-transition-old(*),
+:root:has(.timeline-layout[data-vt])::view-transition-new(*) {
+  animation-duration: var(--t-med);
+  animation-timing-function: var(--ease);
+}
+:root:has(.timeline-layout[data-vt])::view-transition-old(root) {
+  display: none;
+}
+:root:has(.timeline-layout[data-vt])::view-transition-new(root) {
+  animation: none;
+}
+/* the cards fly above the panel (which, new in the page, would be drawn over them) */
+:root:has(.timeline-layout[data-vt])::view-transition-group(.xp-morph) {
+  z-index: 1;
+}
+::view-transition-new(xp-panel) {
+  animation-name: xp-panel-in;
+}
+::view-transition-old(xp-panel) {
+  animation-name: xp-panel-out;
+}
+::view-transition-new(xp-scrim) {
+  animation-name: xp-fade-in;
+}
+::view-transition-old(xp-scrim) {
+  animation-name: xp-fade-out;
+}
+@keyframes xp-panel-in {
+  from {
+    transform: var(--xp-from);
+  }
+}
+@keyframes xp-panel-out {
+  to {
+    transform: var(--xp-from);
+  }
+}
+@keyframes xp-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes xp-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Without the API: the panel slides in with CSS (out is instant). */
+@supports not (view-transition-name: none) {
+  .extra-panel,
+  .extra-panel-scrim {
+    transition:
+      translate var(--t-med) var(--ease),
+      opacity var(--t-med) var(--ease);
+  }
+  @starting-style {
+    .timeline-layout[data-mode="drawer"] > .extra-panel {
+      translate: 0 100%;
+    }
+    .timeline-layout[data-mode="split"] > .extra-panel {
+      translate: 100% 0;
+    }
+    .extra-panel-scrim {
+      opacity: 0;
+    }
+  }
+}

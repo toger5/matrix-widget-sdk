@@ -1,0 +1,130 @@
+/* An image or video in a rounded frame (MediaFrame.tsx). The frame sizes itself from --frame-w and
+   --frame-ratio (set inline from the media's dimensions) and never gets wider than its column;
+   with data-fill it fills its parent instead. It is a size container, so the placeholder can drop
+   its text when the frame is small. */
+.media-frame {
+  position: relative;
+  display: block;
+  inline-size: min(100%, var(--frame-w, 240px));
+  aspect-ratio: var(--frame-ratio, 4 / 3);
+  container-type: size;
+  overflow: hidden;
+  border-radius: var(--r-3);
+  background: var(--surface-2);
+  /* the ring sits on top of the image too, so a white picture still has an edge */
+  isolation: isolate;
+}
+.media-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+  pointer-events: none;
+}
+.media-frame[data-fill] {
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: auto;
+}
+.media-frame[data-bare][data-state="loaded"] {
+  background: none;
+  overflow: visible;
+}
+.media-frame[data-bare][data-state="loaded"]::after {
+  content: none;
+}
+
+.media-frame > img,
+.media-frame > video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+  animation: media-frame-in var(--t-med) var(--ease);
+}
+.media-frame[data-bare] > img {
+  object-fit: contain;
+}
+.media-frame > video {
+  background: var(--surface-2);
+}
+@keyframes media-frame-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the placeholder, the poster's badge and the chips */
+.media-frame > .overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+}
+.media-frame .stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  text-align: center;
+}
+.media-frame .type-icon {
+  display: inline-flex;
+  color: var(--text-muted);
+  margin-block-end: var(--sp-1);
+}
+.media-frame .name {
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+}
+@container (max-height: 96px) {
+  .media-frame .stack > :not(.type-icon, .badge) {
+    display: none;
+  }
+}
+
+.media-frame .badge {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--r-round);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  margin-block-end: var(--sp-1);
+}
+.media-frame .badge > .media-icon {
+  /* the triangle's optical centre */
+  translate: 1px 0;
+}
+
+.media-frame .chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-round);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.media-frame .chip[data-pos="start"] {
+  inset-block-start: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  padding-inline: var(--sp-2);
+  block-size: 20px;
+}
+.media-frame .chip[data-pos="end"] {
+  inset-block-end: var(--sp-3);
+  inset-inline-end: var(--sp-3);
+}

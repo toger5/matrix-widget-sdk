@@ -1,0 +1,121 @@
+/* A message (Message.tsx), shared by the message, media, gallery, sticker, thread_start and
+   thread_tail views and the thread panel. One grid: the avatar column, then the header
+   (name · time), the attachment (media) if any and the body below it, placed in DOM order. Flat: no
+   bubble, no background, so the cards of threads and calls stand out. */
+.message {
+  --msg-avatar: var(--avatar-m);
+  display: grid;
+  grid-template-columns: var(--msg-avatar) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--sp-3);
+  row-gap: var(--sp-1);
+  min-width: 0;
+}
+.message > .avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.message > .header {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  min-width: 0;
+  line-height: 1.2;
+}
+.message .sender {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text);
+}
+.message .time {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* media between the header and the body (the caption); a little more air around it */
+.message[data-attachment] {
+  row-gap: var(--sp-2);
+}
+.message > .attachment {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.message > .body {
+  grid-column: 2;
+  margin: 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* a readable measure in a wide pane (about 75 characters); compact bodies fill their tile */
+.message[data-variant="default"] > .body {
+  max-inline-size: 75ch;
+}
+.message .edited {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* msgtypes */
+.message[data-msgtype="m.emote"] > .body {
+  font-style: italic;
+}
+.message .emote-sender {
+  font-weight: 600;
+}
+.message[data-msgtype="m.notice"] > .body {
+  color: var(--text-muted);
+}
+.message .msgtype {
+  display: inline-block;
+  margin-inline-end: var(--sp-3);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-1);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  vertical-align: 1px;
+}
+.message > .body[data-empty] {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* compact: a small avatar on the header line, a smaller body */
+.message[data-variant="compact"] {
+  --msg-avatar: var(--avatar-s);
+  column-gap: var(--sp-2);
+  row-gap: var(--sp-1);
+}
+.message[data-variant="compact"] > .avatar {
+  grid-row: 1;
+  align-self: center;
+}
+.message[data-variant="compact"] > .header {
+  align-self: center;
+  font-size: var(--fs-s);
+}
+.message[data-variant="compact"] > .body {
+  font-size: var(--fs-s);
+}
+
+/* maxLines: the body clamped to --msg-lines lines */
+.message[data-clamped] > .body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--msg-lines);
+  line-clamp: var(--msg-lines);
+  overflow: hidden;
+}

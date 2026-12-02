@@ -1,0 +1,8 @@
+/* The `message` row. All of a message's look is in Message.css, shared with thread_start and
+   thread_tail; only tweaks of the row itself go here. */
+.item[data-kind="message"] {
+  /* 12 px between two messages (instead of the frame's 8): each one has its own header until
+     consecutive messages are grouped, and the list reads calmer with a little more air. Other rows
+     that show a default Message (thread_start) should use the same, to keep one rhythm. */
+  padding-top: var(--sp-3);
+}

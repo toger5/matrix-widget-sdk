@@ -1,0 +1,208 @@
+/* A call (CallItemView): a card, bigger than the other items.
+     [● Ongoing call]                (hang up)
+     5:00  since 14:00
+     (A)(B)(C)+3  7 in call · 9 joined
+     ▁▂▂▃▃▅▅▃▃  users joined over time, behind the content
+   The same layout at every width; wide, the card stops at 30rem so it still reads as one tile.
+   Green while the call goes on, accent blue once it ended. The member events fold out below it. */
+.call {
+  --call-tint: var(--positive);
+  --call-tint-soft: var(--positive-soft);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 30rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "state  action"
+    "time   action"
+    "people people";
+  align-items: center;
+  row-gap: var(--sp-2);
+  column-gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-3);
+  background: var(--surface);
+}
+.call[data-open="false"] {
+  --call-tint: var(--accent);
+  --call-tint-soft: var(--accent-soft);
+}
+.call p {
+  margin: 0;
+}
+
+/* The graph: the bottom 65 % of the card, behind everything, fading out towards the top so it
+   never competes with the text (the peak lies behind the people row, not the duration). A fill
+   only: a stroked edge would strike through the small text it passes. */
+.call .occupancy {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 65%;
+  width: 100%;
+  z-index: -1;
+  color: var(--call-tint);
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+.call .occupancy .area {
+  fill: var(--call-tint-soft);
+}
+/* the start is not loaded: the graph fades in from the left */
+.call[data-state="loading"] .occupancy {
+  mask-image: linear-gradient(to top, #000 35%, transparent), linear-gradient(to right, transparent, #000 25%);
+  mask-composite: intersect;
+}
+
+/* State: a live pill while the call goes on, a quiet label once it ended */
+.call .state {
+  grid-area: state;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-s);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+.call[data-open="true"] .state {
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3);
+  border-radius: var(--r-round);
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+.call .live {
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: var(--r-round);
+  background: currentColor;
+  animation: call-live-pulse calc(var(--t-med) * 8) var(--ease) infinite;
+}
+@keyframes call-live-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--positive);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 var(--sp-3) transparent;
+  }
+}
+
+/* Duration and when */
+.call .time {
+  grid-area: time;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-3);
+  min-width: 0;
+}
+.call .duration {
+  /* the card's one big number (no larger type token yet: --fs-xl requested) */
+  font-size: calc(var(--fs-l) * 1.375);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.call .when {
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Who: overlapping avatars, then the counts */
+.call .people {
+  grid-area: people;
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  min-width: 0;
+}
+.call .participants {
+  display: flex;
+  margin: 0;
+  padding: 0 0 0 var(--sp-3);
+  list-style: none;
+}
+.call .participants > li {
+  display: flex;
+  margin-left: calc(var(--sp-3) * -1);
+  border-radius: var(--r-round);
+  box-shadow: 0 0 0 var(--sp-1) var(--surface);
+}
+.call .participants .more {
+  display: grid;
+  place-items: center;
+  min-width: var(--avatar-m);
+  height: var(--avatar-m);
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  cursor: default;
+}
+.call .counts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sp-3);
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+}
+.call .counts > * + *::before {
+  content: "·";
+  margin-right: var(--sp-3);
+  color: var(--text-faint);
+}
+.call .active {
+  font-weight: 600;
+  color: var(--text);
+}
+/* the device count is a detail: last, not bold (muted, not faint: faint is below AA at this size) */
+.call .devices {
+  color: var(--text-muted);
+}
+/* Hang up */
+.call .hangup {
+  grid-area: action;
+  display: grid;
+  place-items: center;
+  width: calc(var(--avatar-m) + var(--sp-3));
+  height: calc(var(--avatar-m) + var(--sp-3));
+  padding: 0;
+  border: none;
+  border-radius: var(--r-round);
+  color: var(--on-danger);
+  background: var(--danger);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition:
+    filter var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.call .hangup:hover {
+  filter: brightness(0.92);
+}
+.call .hangup:active {
+  transform: translateY(1px);
+}
+
+.call .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The member events, a debug view: small and faint under the card */
+.item[data-kind="call"] > .events {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+}

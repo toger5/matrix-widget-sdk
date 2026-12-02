@@ -1,0 +1,82 @@
+/* Where a call began (CallStartedItemView): one quiet line, never wrapped.
+   [.line: gutter(glyph) avatar name verb · time] [· detail]
+   The gutter is as wide as a message's avatar column, so the text lines up with message senders.
+
+   The detail shows whole or truncated to at least a readable stub, or not at all: the row is a
+   wrapping flex box one line high, the detail's hypothetical size is its min-width, so when less
+   than that is left it wraps onto the second (clipped) line instead of showing "or…". The .line
+   comes first, so it always stays on the first line; it shrinks only when the detail is gone, and
+   then only the name truncates (icon, avatar, verb and time never shrink). */
+.call-started {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  column-gap: var(--sp-2);
+  height: var(--avatar-s);
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: var(--fs-s);
+  line-height: var(--avatar-s);
+  color: var(--text-muted);
+}
+
+.call-started .line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.call-started .line > * {
+  flex: none;
+}
+
+/* the bare handset of the call tile's header, in the colour of a live call */
+.call-started .gutter {
+  display: grid;
+  place-items: center;
+  width: var(--avatar-m);
+  margin-right: calc(var(--sp-3) - var(--sp-2));
+  color: var(--positive);
+}
+
+.call-started .sender {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--text);
+}
+.call-started .sep {
+  color: var(--text-faint);
+}
+/* the same as a message's timestamp */
+.call-started .time {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.call-started .detail {
+  flex: 1 1 0;
+  min-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--fs-xs) / var(--avatar-s) var(--font-mono);
+  color: var(--text-faint);
+}
+/* Its separator is part of it, so it goes with the detail. Hidden from screen readers. */
+.call-started .detail::before {
+  content: "·" / "";
+  margin-right: var(--sp-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-s);
+}
+/* between application and slot: the UI font's dot, spaced like the others (mono spaces are wide) */
+.call-started .detail .sep {
+  margin: 0 var(--sp-2);
+  font: var(--fs-s) var(--font-ui);
+}

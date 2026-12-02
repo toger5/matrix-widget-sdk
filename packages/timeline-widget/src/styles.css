@@ -1,0 +1,264 @@
+/* The widget's base styles and design tokens; also loaded by Storybook (.storybook/preview.ts).
+   Every item view has its own CSS file next to it (`<Kind>ItemView.css`) that uses only these tokens. */
+
+/* Tokens. Light by default, dark with the reader's colour scheme. */
+:root {
+  color-scheme: light dark;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  /* type scale */
+  --fs-xs: 11px;
+  --fs-s: 12px;
+  --fs-m: 14px;
+  --fs-l: 16px;
+
+  /* spacing (4 px grid) */
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 8px;
+  --sp-4: 12px;
+  --sp-5: 16px;
+  --sp-6: 24px;
+
+  /* radii */
+  --r-1: 4px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --r-round: 999px;
+
+  /* avatar sizes */
+  --avatar-s: 20px;
+  --avatar-m: 32px;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 120ms;
+  --t-med: 240ms;
+
+  --bg: #ffffff;
+  --surface: #f6f6f4;
+  --surface-2: #ececea;
+  --border: #dcdcd8;
+  --text: #17171a;
+  --text-muted: #5b5b63;
+  --text-faint: #6f6f77;
+  --accent: #0b63c4;
+  --accent-soft: rgba(11, 99, 196, 0.1);
+  --positive: #177249;
+  --positive-soft: rgba(23, 114, 73, 0.12);
+  --danger: #c4271c;
+  --on-danger: #ffffff;
+  --focus: #0b63c4;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --scrim: rgba(0, 0, 0, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101012;
+    --surface: #1a1a1d;
+    --surface-2: #242428;
+    --border: #2f2f35;
+    --text: #ededf0;
+    --text-muted: #a3a3ad;
+    --text-faint: #7c7c86;
+    --accent: #79b8ff;
+    --accent-soft: rgba(121, 184, 255, 0.14);
+    --positive: #6fdc8c;
+    --positive-soft: rgba(111, 220, 140, 0.14);
+    --danger: #ff7a70;
+    --on-danger: #111113;
+    --focus: #79b8ff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px rgba(0, 0, 0, 0.4);
+    --scrim: rgba(0, 0, 0, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font: var(--fs-m) / 1.4 var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+body > p {
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  margin: var(--sp-2) 0;
+}
+#root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The timeline and its extra panel (views/ExtraPanel.tsx, which has the panel's own styles): one
+   column; in a wide widget with the panel open, the panel is a second column. */
+.timeline-layout {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.timeline-layout[data-mode="split"][data-open] {
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 40%, 420px);
+}
+.timeline-main {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.scroller {
+  flex: 1;
+  padding-inline: var(--sp-3);
+  overflow-y: auto;
+  /* the view keeps the position itself (TimelineView) */
+  overflow-anchor: none;
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pagination {
+  text-align: center;
+  font-size: var(--fs-s);
+  color: var(--text-faint);
+  margin: var(--sp-4) 0;
+}
+
+/* A row of the timeline (TimelineItemView): the item's view, and the debug badge (kind, number of
+   raw events) in the top right corner, shown while the row is hovered or focused. */
+.item {
+  position: relative;
+  padding: var(--sp-2) var(--sp-3);
+}
+.item > .debug {
+  position: absolute;
+  top: var(--sp-1);
+  right: var(--sp-3);
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  max-width: calc(100% - 2 * var(--sp-3));
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-1);
+  background: var(--bg);
+  font: var(--fs-xs) var(--font-mono);
+  color: var(--text-faint);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease);
+}
+.item:hover > .debug,
+.item:focus-within > .debug {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* the kind copies the event id (TimelineItemView) */
+.item > .debug button.kind {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: copy;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.item > .debug button.kind:hover {
+  color: var(--accent);
+}
+.item > .debug button.kind[data-copied="true"] {
+  color: var(--positive);
+  text-decoration: none;
+}
+.item > .debug button.kind[data-copied="false"] {
+  color: var(--danger);
+  text-decoration: none;
+}
+.item > .debug .event-id {
+  min-width: 0;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+}
+
+/* Avatar (timeline_item_views/Avatar.tsx) */
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-size, var(--avatar-m));
+  height: var(--avatar-size, var(--avatar-m));
+  border-radius: var(--r-round);
+  font-size: calc(var(--avatar-size, var(--avatar-m)) * 0.45);
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  /* the same lightness on every hue (oklch), so the white initial keeps its contrast (yellow too) */
+  background: oklch(0.5 0.12 var(--avatar-hue));
+  user-select: none;
+}
+.avatar[data-size="s"] {
+  --avatar-size: var(--avatar-s);
+}
+
+/* The expanded list of raw events (EventList), a debug view */
+.events {
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+}
+.events summary {
+  cursor: pointer;
+  color: var(--text-faint);
+}
+.events .type {
+  font-family: var(--font-mono);
+  opacity: 0.6;
+}
+.events ol {
+  margin: 0;
+  padding-left: 1.5em;
+}
+.url,
+.mediatype {
+  font-family: monospace;
+  font-size: 0.9em;
+  opacity: 0.6;
+}
+.gallery-items {
+  margin: 0;
+  padding-left: 1.5em;
+}

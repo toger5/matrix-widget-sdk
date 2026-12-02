@@ -1,0 +1,51 @@
+/* The metadata line of a file (MediaSummary) and a file name with a middle ellipsis (FileName). */
+.media-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.media-summary > .lock {
+  flex: none;
+  display: inline-flex;
+}
+.media-summary > .parts {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* text for screen readers only (shared by the media pieces) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* one line; a split name (data-split) keeps its tail and shrinks its head. The visible parts are
+   aria-hidden and not selectable: the visually hidden full name is what is read and copied. */
+.file-name {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre;
+}
+.file-name > .head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-name > .tail {
+  flex: none;
+}
+.file-name[data-split] > [aria-hidden] {
+  user-select: none;
+}

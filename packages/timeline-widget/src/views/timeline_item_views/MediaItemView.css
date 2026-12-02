@@ -1,0 +1,6 @@
+/* The `media` row: a Message (Message.css) with the media as its attachment and the caption as its
+   body. */
+.item[data-kind="media"] {
+  /* the rhythm of message rows (MessageItemView.css) */
+  padding-top: var(--sp-3);
+}

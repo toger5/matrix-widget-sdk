@@ -1,0 +1,127 @@
+/* RawItemView: an event the view model has no kind for. One quiet, indented line (secondary to
+   messages through size, monospace and the indent, not through low contrast), which opens the JSON. */
+
+.item[data-kind="raw"] {
+  padding-block: var(--sp-1);
+}
+
+.raw-event {
+  /* the chevron's box (padding + chevron + gap), hung into the indent */
+  --raw-hang: calc(var(--sp-2) + 10px + var(--sp-2));
+  /* kept free at the end of the line for the row's hover debug badge ("raw [12]", 8 mono
+     characters at --fs-xs, at the row's top right): the line truncates before it */
+  --raw-badge: calc(8 * 0.62 * var(--fs-xs) + var(--sp-2));
+  /* start at the text column of messages (Message.css: avatar + gap) */
+  padding-inline-start: calc(var(--avatar-m) + var(--sp-3));
+  min-width: 0;
+  container: raw-event / inline-size;
+}
+
+.raw-event > summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  max-width: calc(100% + var(--raw-hang) - var(--raw-badge));
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  /* the chevron hangs into the indent so the type lines up with message text */
+  margin-inline-start: calc(-1 * var(--raw-hang));
+  border-radius: var(--r-1);
+  list-style: none;
+  cursor: pointer;
+  /* one size for the whole line (type, sender, time), below the message header's name */
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.raw-event > summary::-webkit-details-marker {
+  display: none;
+}
+.raw-event > summary:hover,
+.raw-event > summary:focus-visible,
+.raw-event[open] > summary {
+  color: var(--text);
+}
+.raw-event > summary:hover,
+.raw-event > summary:focus-visible {
+  background: var(--surface);
+}
+
+.raw-event .chevron {
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  /* a small right-pointing triangle */
+  clip-path: polygon(30% 15%, 80% 50%, 30% 85%);
+  background: var(--text-faint);
+  transition: transform var(--t-fast) var(--ease);
+}
+.raw-event[open] .chevron {
+  transform: rotate(90deg);
+}
+
+.raw-event .type {
+  flex: 0 1 auto;
+  min-width: 4ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--fs-xs) var(--font-mono);
+}
+/* when narrow the type gives way (down to 4ch); the sender keeps its width, capped at 12ch
+   (40ch where there is room) */
+.raw-event .sender {
+  flex: none;
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container raw-event (min-width: 480px) {
+  .raw-event .sender {
+    max-width: 40ch;
+  }
+}
+.raw-event .time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.raw-event .sep {
+  flex: none;
+  color: var(--text-faint);
+}
+.raw-event .more {
+  flex: none;
+  align-self: center;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-round);
+  background: var(--surface-2);
+  line-height: 1.5;
+}
+
+.raw-event .json {
+  /* + the hang: as wide as 72ch of JSON */
+  max-width: calc(72ch + var(--raw-hang));
+  max-height: 320px;
+  overflow: auto;
+  /* starts where the summary's hover background starts */
+  margin: var(--sp-2) 0 var(--sp-2) calc(-1 * var(--raw-hang));
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2);
+  font: var(--fs-xs) / 1.5 var(--font-mono);
+  color: var(--text);
+  /* not wrapped: wrapped JSON loses its indentation; the box scrolls instead (it is focusable) */
+  white-space: pre;
+  opacity: 1;
+  transition: opacity var(--t-fast) var(--ease);
+}
+@starting-style {
+  .raw-event[open] .json {
+    opacity: 0;
+  }
+}

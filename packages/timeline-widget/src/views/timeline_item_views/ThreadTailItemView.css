@@ -1,0 +1,284 @@
+/* The thread tail (ThreadTailItemView.tsx): a context line naming the thread, the latest reply on a
+   small stack of cards, a footer (repliers, count, action), one button over all of it, and the debug
+   list of raw events. Indented to the body column of the messages (avatar + gap); the context
+   line's glyph sits in the avatar column, so the tile reads as a row of its own, not as part of the
+   message above it. */
+.item[data-kind="thread_tail"] {
+  --tail-indent: calc(var(--avatar-m) + var(--sp-3));
+  /* how far each card behind peeks out below the one in front: subtle, 6 px */
+  --ghost-peek: calc(var(--sp-2) + var(--sp-1));
+}
+
+.thread-tail {
+  position: relative;
+  max-width: 480px;
+  margin-inline-start: var(--tail-indent);
+}
+
+/* the context line: which thread this is (its root), one line */
+.thread-tail .context {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-s);
+  line-height: var(--avatar-s);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+/* the glyph in the avatar column, centred under the avatars above */
+.thread-tail .context > .glyph {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--tail-indent) + (var(--avatar-m) - 16px) / 2);
+  top: calc((var(--avatar-s) - 16px) / 2);
+}
+.thread-tail .context .label {
+  flex: none;
+  font-weight: 600;
+}
+.thread-tail .context .label::after {
+  content: "·";
+  margin-inline: var(--sp-3);
+  font-weight: 400;
+}
+.thread-tail .context .root {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thread-tail .context .root-sender {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* The stack: the latest reply in front, up to two cards behind it, each peeking out a little lower
+   and a little narrower than the one in front. The ghosts fill the stack's box minus their offset. */
+.thread-tail .stack {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: calc(var(--ghost-peek) * var(--depth, 0));
+  transition: scale var(--t-fast) var(--ease);
+}
+.thread-tail[data-depth="1"] {
+  --depth: 1;
+}
+.thread-tail[data-depth="2"] {
+  --depth: 2;
+}
+.thread-tail .card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-3);
+  background: var(--surface);
+}
+.thread-tail .latest {
+  position: relative;
+  padding: var(--sp-3) var(--sp-4);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+.thread-tail .ghost {
+  --level: 1;
+  position: absolute;
+  z-index: -1;
+  inset-inline: calc(var(--sp-3) * var(--level));
+  top: calc(var(--ghost-peek) * var(--level));
+  bottom: calc(var(--ghost-peek) * (var(--depth) - var(--level)));
+  padding: var(--sp-3) var(--sp-4);
+  overflow: hidden;
+  background: var(--surface-2);
+  transition:
+    translate var(--t-fast) var(--ease),
+    opacity var(--t-fast) var(--ease);
+}
+.thread-tail .ghost[data-level="2"] {
+  --level: 2;
+  z-index: -2;
+  opacity: 0.6;
+}
+/* the ghosts' replies are only there to fly into the thread panel; behind the front card, they stay unseen */
+.thread-tail .ghost .message {
+  opacity: 0;
+}
+
+/* footer: who replied, how many, when; the action on the right */
+.thread-tail .footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  min-width: 0;
+  font-size: var(--fs-s);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.thread-tail .participants {
+  display: flex;
+  flex: none;
+}
+.thread-tail .participants > * {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.thread-tail .participants > * + * {
+  margin-inline-start: calc(-1 * var(--sp-2));
+}
+.thread-tail .more {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--avatar-s);
+  height: var(--avatar-s);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-round);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.thread-tail .replies {
+  flex: none;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.thread-tail .when {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.thread-tail .action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-inline-start: auto;
+  color: var(--accent);
+  font-weight: 600;
+}
+.thread-tail .action > svg {
+  transition: translate var(--t-fast) var(--ease);
+}
+
+/* the button over the whole tile, a little larger, so its focus ring keeps clear of the cards and avatars */
+.thread-tail-button {
+  position: absolute;
+  inset: calc(-1 * var(--sp-2));
+  z-index: 1;
+  padding: 0;
+  border: none;
+  border-radius: calc(var(--r-3) + var(--sp-2));
+  background: transparent;
+  cursor: pointer;
+}
+
+/* hover and press: the cards fan out a little, the front card darkens its edge */
+.thread-tail:has(> .thread-tail-button:hover) .ghost {
+  translate: 0 calc(var(--sp-1) * var(--level));
+}
+.thread-tail:has(> .thread-tail-button:hover) .latest {
+  border-color: var(--text-faint);
+}
+.thread-tail:has(> .thread-tail-button:hover) .action > svg {
+  translate: var(--sp-1) 0;
+}
+.thread-tail:has(> .thread-tail-button:active) .stack {
+  scale: 0.99;
+}
+
+/* open: the replies are in the panel, the ghosts went there; the front card is marked */
+.thread-tail[data-open] .ghost {
+  opacity: 0;
+}
+.thread-tail[data-open] .latest {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* the raw events (debug): small and faint, under the tile */
+.item[data-kind="thread_tail"] > .events {
+  margin-top: var(--sp-2);
+  margin-inline-start: var(--tail-indent);
+  font-size: var(--fs-xs);
+}
+
+/* Media in a card: the text (caption, else "sent an image" muted, else the file name) and a small
+   square thumbnail at the card's end, centred on the text. */
+.thread-tail .latest[data-thumb] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sp-4);
+}
+.thread-tail .preview {
+  min-width: 0;
+}
+.thread-tail .preview[data-phrase] .body {
+  color: var(--text-muted);
+}
+.reply-thumb {
+  --thumb: 40px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--thumb);
+  block-size: var(--thumb);
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+/* the ring on top of the picture, as MediaFrame's */
+.reply-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+  pointer-events: none;
+}
+.reply-thumb > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.thumb-icon {
+  display: inline-flex;
+}
+/* a loaded sticker: no frame, contained, never cropped */
+.reply-thumb[data-sticker]:has(> img) {
+  background: none;
+  overflow: visible;
+}
+.reply-thumb[data-sticker]:has(> img)::after {
+  content: none;
+}
+.reply-thumb[data-sticker] > img {
+  object-fit: contain;
+}
+/* a video's play mark and a gallery's number of items: small chips on the picture */
+.thumb-play,
+.thumb-count {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-inline-size: 18px;
+  block-size: 18px;
+  border-radius: var(--r-round);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.thumb-play {
+  inset: 0;
+  margin: auto;
+  inline-size: 18px;
+}
+.thumb-count {
+  inset-block-end: var(--sp-1);
+  inset-inline-end: var(--sp-1);
+  padding-inline: var(--sp-2);
+}

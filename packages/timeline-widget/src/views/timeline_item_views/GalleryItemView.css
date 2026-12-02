@@ -1,0 +1,249 @@
+/* The `gallery` row (GalleryItemView.tsx): like a media message (MediaItemView.css), a Message
+   (Message.css) with the media as its attachment and the caption as its body, then the folded item
+   list in the body column. */
+.item[data-kind="gallery"] {
+  /* the rhythm of message rows (MessageItemView.css) */
+  padding-top: var(--sp-3);
+}
+.gallery > .gallery-details {
+  margin-block-start: var(--sp-2);
+  margin-inline-start: calc(var(--avatar-m) + var(--sp-3));
+}
+
+/* the media: the grid, then one card per audio or file; as wide as a single image at most
+   (MediaFrame's FRAME_MAX, MediaCard) */
+.gallery-media {
+  --gallery-w: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.gallery-empty {
+  margin: 0;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* the grid and, expanded, "Show less" at the end of the row below it */
+.gallery-mosaic {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(100%, var(--gallery-w));
+}
+
+/* The grid. Tiles fill their cells (MediaFrame fill) and are cover-cropped; thin seams between
+   them, round outer corners only, so the grid reads as one picture. */
+.gallery-grid {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gallery-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--r-1);
+}
+.gallery-grid:not([data-count="1"]) .media-frame {
+  border-radius: inherit;
+}
+
+/* one: the frame sizes itself, like a media message (the tile is as wide, set inline, for the
+   caption chip) */
+.gallery-grid[data-count="1"] {
+  display: block;
+}
+/* several: a tile's caption chip only where it fits (below, it is still read) */
+.gallery-grid:not([data-count="1"]) > .gallery-tile {
+  container-type: inline-size;
+}
+
+/* two: side by side */
+.gallery-grid[data-count="2"] {
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 2 / 1;
+}
+.gallery-grid[data-count="2"] > :first-child {
+  border-start-start-radius: var(--r-3);
+  border-end-start-radius: var(--r-3);
+}
+.gallery-grid[data-count="2"] > :last-child {
+  border-start-end-radius: var(--r-3);
+  border-end-end-radius: var(--r-3);
+}
+
+/* three: one big, two stacked */
+.gallery-grid[data-count="3"] {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 3 / 2;
+}
+.gallery-grid[data-count="3"] > :first-child {
+  grid-row: 1 / span 2;
+  border-start-start-radius: var(--r-3);
+  border-end-start-radius: var(--r-3);
+}
+.gallery-grid[data-count="3"] > :nth-child(2) {
+  border-start-end-radius: var(--r-3);
+}
+.gallery-grid[data-count="3"] > :nth-child(3) {
+  border-end-end-radius: var(--r-3);
+}
+
+/* four and more: 2×2 (collapsed), or every tile in two columns (expanded), tiles 4:3 either way,
+   so expanding only adds rows; an odd last tile spans both columns */
+.gallery-grid[data-count="4"] {
+  grid-template-columns: 1fr 1fr;
+}
+.gallery-grid[data-count="4"] > .gallery-tile {
+  aspect-ratio: 4 / 3;
+}
+.gallery-grid[data-count="4"][data-odd] > :last-child {
+  grid-column: 1 / span 2;
+  aspect-ratio: 8 / 3;
+}
+.gallery-grid[data-count="4"] > :first-child {
+  border-start-start-radius: var(--r-3);
+}
+.gallery-grid[data-count="4"] > :nth-child(2) {
+  border-start-end-radius: var(--r-3);
+}
+.gallery-grid[data-count="4"]:not([data-odd]) > :nth-last-child(2) {
+  border-end-start-radius: var(--r-3);
+}
+.gallery-grid[data-count="4"] > :last-child {
+  border-end-end-radius: var(--r-3);
+}
+.gallery-grid[data-count="4"][data-odd] > :last-child {
+  border-end-start-radius: var(--r-3);
+}
+
+/* "+N" over the fourth tile: a veil in the page's colour (readable over any picture, both themes) */
+.gallery-more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--bg) 64%, transparent);
+  /* the frame's ring, which the veil covers */
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  font-size: calc(var(--fs-l) * 1.5);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease);
+}
+/* the tile under it shows only its picture: no placeholder text or chips behind "+N" */
+.gallery-tile[data-more] .media-frame > .overlay {
+  visibility: hidden;
+}
+.gallery-more:hover {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+.gallery-more:focus-visible {
+  outline-offset: -2px;
+}
+
+/* an item's own caption, on its tile: a chip like the frame's (bottom start; beside a video's
+   duration chip at the end) */
+.gallery-tile-caption {
+  position: absolute;
+  inset-block-end: var(--sp-2);
+  inset-inline-start: var(--sp-2);
+  max-inline-size: calc(100% - 2 * var(--sp-2));
+  box-sizing: border-box;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-2);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gallery-grid[data-count="1"] .gallery-tile-caption {
+  inset-block-end: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  max-inline-size: calc(100% - 2 * var(--sp-3));
+}
+.gallery-tile[data-mediatype="m.video"] > .gallery-tile-caption {
+  max-inline-size: calc(100% - 2 * var(--sp-2) - 64px);
+}
+.gallery-tile[data-more] > .gallery-tile-caption {
+  visibility: hidden;
+}
+/* too small a tile: the caption is only read (and in the item list) */
+@container (max-width: 119px) {
+  .gallery-tile-caption {
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+  }
+}
+
+/* "Show less" (expanded) and the folded list's summary: quiet text controls, 24 px targets */
+.gallery-less,
+.gallery-details > summary {
+  min-block-size: var(--sp-6);
+  font-size: var(--fs-xs);
+  line-height: var(--sp-6);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.gallery-less {
+  align-self: flex-end;
+  padding: 0 var(--sp-1);
+  margin-inline-end: calc(-1 * var(--sp-1));
+  border: 0;
+  border-radius: var(--r-1);
+  background: none;
+}
+.gallery-less:hover,
+.gallery-details > summary:hover {
+  color: var(--text);
+}
+
+/* every item, folded: what the grid crops or hides */
+.gallery-details > summary {
+  inline-size: fit-content;
+}
+.gallery-details[open] > summary {
+  margin-block-end: var(--sp-1);
+}
+.gallery-details > .gallery-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-inline-size: 75ch;
+  margin: 0;
+  padding-inline-start: 2.5em;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.gallery-items > li::marker {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.gallery-items .name,
+.gallery-items .caption {
+  color: var(--text);
+}
+.gallery-items .url {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  opacity: 1;
+}

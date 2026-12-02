@@ -1,0 +1,97 @@
+/* The `sticker` row (StickerItemView.tsx): a Message (Message.css) with the sticker as its
+   attachment (`StickerImage`, `.sticker-media`) and no body. */
+.item[data-kind="sticker"] {
+  /* the rhythm of message rows (MessageItemView.css) */
+  padding-top: var(--sp-3);
+}
+
+/* the box: sized from --sticker-w and --sticker-ratio (stickerBox, set on .sticker-media), never
+   wider than the column */
+.sticker-media > .sticker {
+  position: relative;
+  inline-size: min(100%, var(--sticker-w));
+  aspect-ratio: var(--sticker-ratio);
+}
+
+/* not loaded: a soft tile, no ring (a sticker is not a file) */
+.sticker[data-state="placeholder"] {
+  container: sticker / size;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-3);
+  background: var(--surface);
+  color: var(--text-faint);
+}
+.sticker-icon {
+  display: inline-flex;
+}
+/* a little larger than MediaIcon's 24 px: the tile is at least 64 px */
+.sticker-icon > .media-icon {
+  inline-size: 28px;
+  block-size: 28px;
+}
+/* the lock: the look of MediaFrame's start chip (same corner, same colours), a little larger */
+.sticker-lock {
+  position: absolute;
+  inset-block-start: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--r-round);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.sticker-lock > .media-icon {
+  inline-size: 14px;
+  block-size: 14px;
+}
+/* a small tile (64 px): a smaller icon and lock, closer to the corner, so they don't meet */
+@container sticker (max-width: 96px) or (max-height: 96px) {
+  .sticker-icon > .media-icon {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  .sticker-lock {
+    inset-block-start: var(--sp-2);
+    inset-inline-start: var(--sp-2);
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  .sticker-lock > .media-icon {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+}
+
+/* loaded: the bare image, transparent parts on the timeline */
+.sticker[data-state="loaded"] > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  /* a tall sticker in a clamped box stays under the name */
+  object-position: left center;
+  animation: sticker-in var(--t-med) var(--ease);
+}
+@keyframes sticker-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the description, only while the sticker is not shown: muted, 2 lines at most */
+.sticker-media > .sticker-caption {
+  margin: var(--sp-2) 0 0;
+  max-inline-size: max(var(--sticker-w), 24ch);
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}

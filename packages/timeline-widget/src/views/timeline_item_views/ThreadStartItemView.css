@@ -1,0 +1,106 @@
+/* The thread root (ThreadStartItemView.tsx): the message as any other, then a small pill under its
+   body ("N replies" ›) that opens the thread, tied to the avatar by a thin curled line. */
+.item[data-kind="thread_start"] {
+  /* the same rhythm as a message row (MessageItemView.css) */
+  padding-top: var(--sp-3);
+}
+
+.thread-start {
+  --hint-h: 24px;
+  --body-indent: calc(var(--avatar-m) + var(--sp-3));
+  --link-color: var(--border);
+  /* the reading direction, for the chevron's nudge */
+  --dir: 1;
+  position: relative;
+}
+.thread-start:dir(rtl) {
+  --dir: -1;
+}
+
+/* the line from below the avatar down and into the pill */
+.thread-start > .thread-link {
+  position: absolute;
+  top: calc(var(--avatar-m) + var(--sp-2));
+  bottom: calc(var(--hint-h) / 2 - 1px);
+  inset-inline-start: calc(var(--avatar-m) / 2 - 1px);
+  width: calc(var(--body-indent) - var(--avatar-m) / 2 - var(--sp-2));
+  border-inline-start: 2px solid var(--link-color);
+  border-bottom: 2px solid var(--link-color);
+  border-end-start-radius: var(--r-2);
+  pointer-events: none;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.thread-start > .thread-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--hint-h);
+  margin-top: var(--sp-2);
+  margin-inline-start: var(--body-indent);
+  padding: 0 var(--sp-3) 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-round);
+  background: var(--bg);
+  color: var(--accent);
+  font-size: var(--fs-s);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    scale var(--t-fast) var(--ease);
+}
+.thread-hint > .glyph {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.thread-hint > .replies {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.thread-hint > .chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-inline-start: calc(-1 * var(--sp-1));
+  color: var(--text-faint);
+  transition:
+    translate var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+/* hover: the pill fills, the chevron nudges forward, the line takes the accent */
+.thread-start:has(> .thread-hint:hover) {
+  --link-color: var(--accent);
+}
+.thread-hint:hover {
+  border-color: transparent;
+  background: var(--accent-soft);
+}
+.thread-hint:hover > .chevron {
+  translate: calc(var(--sp-1) * var(--dir)) 0;
+  color: var(--accent);
+}
+.thread-hint:active {
+  scale: 0.98;
+}
+
+/* open: this thread is in the panel */
+.thread-start[data-open] {
+  --link-color: var(--accent);
+}
+.thread-start[data-open] > .thread-hint {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.thread-start[data-open] .chevron {
+  color: var(--accent);
+}
+
+/* RTL: the chevron points the reading direction */
+.thread-start:dir(rtl) .chevron {
+  scale: -1 1;
+}
