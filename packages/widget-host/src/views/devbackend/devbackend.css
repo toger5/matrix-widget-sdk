@@ -28,6 +28,9 @@
 :is(.sidebox.devb, .rdt) textarea.code { display: block; width: 100%; min-height: 62px; max-height: 320px; field-sizing: content; margin: 0; resize: vertical; font-family: var(--font-mono); font-size: 11px; }
 .devb-err { color: var(--danger); font-size: 12px; }
 .msg > .devb-err { padding: 2px 8px 4px; }
+/* TimelineSection, the RTC member form: a chip sends its member's leave */
+.rdt-member:hover { background: var(--surface-3); border-color: var(--text-muted); }
+.rdt-member:hover > .ico, .rdt-member:focus-visible > .ico { color: var(--text); }
 /* the pagination request: the number field */
 .rdt .rdt-pag input.input.narrow { width: 48px; flex: none; }
 /* state explorer: rows are disclosure buttons */

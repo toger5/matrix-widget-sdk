@@ -53,8 +53,48 @@ test("message form: the event is added to the timeline and forwarded to the widg
   await expect(host.frame(NEW).locator("#log")).toContainText("Hello from the DevBackendView");
   await host.story("sidepanel-devbackendview--timeline");
 
-  await events.first().getByRole("button").click();
+  await events.first().getByRole("button", { name: /^m\.room\.message/ }).click();
   await expect(events.first().locator("pre.code")).toContainText("origin_server_ts");
+});
+
+test("thread: “Reply in thread” fills in the root, the message is sent into the thread; a reply's button continues its thread", async ({ host }) => {
+  const view = host.devBackendView;
+  const form = view.getByRole("form", { name: "Send event" });
+  const events = view.getByRole("list", { name: "Timeline events" }).getByRole("listitem");
+  const thread = form.getByLabel("Thread", { exact: true });
+  const send = async (body: string) => {
+    await form.getByLabel("Body").fill(body);
+    await form.getByRole("button", { name: "Send" }).click();
+    await expect(events.first()).toContainText(`“${body}”`);
+    return (await last(host)) as TimelineEvent & { eventId: string };
+  };
+  const relation = (root: string) => ({ rel_type: "m.thread", event_id: root, is_falling_back: true, "m.in_reply_to": { event_id: root } });
+
+  const root = await send("The root");
+  expect(root.content).not.toHaveProperty("m.relates_to");
+
+  // From another form: the button switches to the message form and focuses the body.
+  await eventForm(host, "Raw JSON");
+  await events.first().getByRole("button", { name: "Reply in thread" }).click();
+  await expect(thread).toHaveValue(root.eventId);
+  await expect(form.getByLabel("Body")).toBeFocused();
+  await host.story("sidepanel-devbackendview--timeline-thread");
+  expect((await send("First reply")).content).toMatchObject({ body: "First reply", "m.relates_to": relation(root.eventId) });
+  // Kept after sending.
+  expect((await send("Second reply")).content).toMatchObject({ "m.relates_to": relation(root.eventId) });
+
+  // A reply's button continues its thread, not a thread on the reply.
+  await form.getByRole("button", { name: /^Clear thread/ }).click();
+  await expect(thread).toHaveValue("");
+  await events.first().getByRole("button", { name: "Reply in thread" }).click();
+  await expect(thread).toHaveValue(root.eventId);
+
+  // Empty: the main timeline; not an event ID: an error.
+  await thread.fill("");
+  expect((await send("Main timeline")).content).not.toHaveProperty("m.relates_to");
+  await thread.fill("root");
+  await form.getByRole("button", { name: "Send" }).click();
+  await expect(form.getByRole("alert")).toHaveText("The thread root must be an event ID ($…).");
 });
 
 test("sticker form: needs an mxc:// URI, then sends m.sticker", async ({ host }) => {
@@ -75,21 +115,66 @@ test("sticker form: needs an mxc:// URI, then sends m.sticker", async ({ host })
   await expect.poll(() => forwards(host)).toBe(forwarded + 1);
 });
 
-test("RTC member form: sends a membership, and an empty content when not joined", async ({ host }) => {
+test("RTC member form: a join adds a chip and renews the member ID; a chip and the switch send leaves", async ({ host }) => {
   const view = host.devBackendView;
   const form = view.getByRole("form", { name: "Send event" });
+  const memberId = form.getByRole("textbox", { name: "Member ID" });
+  const chips = form.getByRole("group", { name: "Leave" }).getByRole("button");
+  const join = (id: string) => ({ slot_id: "m.call#ROOM", member: { id, membership: "join" }, application: { type: "m.call" }, sticky_key: id });
+  const leave = (id: string) => ({ slot_id: "m.call#ROOM", member: { id, membership: "leave" }, sticky_key: id });
   await follow(host, "org.matrix.msc4143.rtc.member");
   const forwarded = await forwards(host);
 
+  // A random member ID, nothing joined yet.
   await eventForm(host, "RTC member");
-  await form.getByLabel("Device ID").fill("ALICEPHONE");
-  await form.getByRole("button", { name: "Send" }).click();
-  await expect.poll(() => last(host)).toMatchObject({ eventType: "org.matrix.msc4143.rtc.member", content: { device_id: "ALICEPHONE" } });
+  const first = await memberId.inputValue();
+  expect(first).toMatch(/^DEV[A-HJ-NP-Z2-9]{5}$/);
+  await expect(form.getByRole("group", { name: "Leave" })).toHaveCount(0);
+  await host.story("sidepanel-devbackendview--timeline-rtc-member");
+  await form.getByRole("button", { name: "New random member ID" }).click();
+  await expect(memberId).not.toHaveValue(first);
 
+  // Two devices of Alice, one of Bob: each join is a chip, the member ID a new one.
+  const ids: string[] = [];
+  for (const sender of ["@alice:dev.local", "@alice:dev.local", "@bob:dev.local"]) {
+    await form.getByLabel("Sender").fill(sender);
+    const id = await memberId.inputValue();
+    ids.push(id);
+    await form.getByRole("button", { name: "Join", exact: true }).click();
+    await expect.poll(() => last(host)).toMatchObject({ eventType: "org.matrix.msc4143.rtc.member", sender, content: join(id) });
+    await expect(memberId).not.toHaveValue(id);
+  }
+  await expect(chips).toHaveCount(3);
+  await host.story("sidepanel-devbackendview--timeline-rtc-member-joined");
+
+  // A chip sends its member's leave as its user (not the sender field's) and goes.
+  await form.getByRole("button", { name: `Leave alice ${ids[0]}` }).click();
+  await expect.poll(() => last(host)).toMatchObject({ sender: "@alice:dev.local", content: leave(ids[0]) });
+  expect((await last(host)).content).toEqual(leave(ids[0]));
+  await expect(chips).toHaveCount(2);
+
+  // The switch: the leave of a typed member ID; one of a chip (same sender and member ID) removes the chip.
   await form.getByRole("switch", { name: "Joined" }).click();
-  await form.getByRole("button", { name: "Send" }).click();
-  await expect.poll(async () => (await last(host)).content).toEqual({});
-  await expect.poll(() => forwards(host)).toBe(forwarded + 2);
+  await memberId.fill("typed-1");
+  await form.getByRole("button", { name: "Leave", exact: true }).click();
+  await expect.poll(() => last(host)).toMatchObject({ sender: "@bob:dev.local", content: leave("typed-1") });
+  await expect(chips).toHaveCount(2);
+  await memberId.fill(ids[2]);
+  await form.getByRole("button", { name: "Leave", exact: true }).click();
+  await expect.poll(() => last(host)).toMatchObject({ sender: "@bob:dev.local", content: leave(ids[2]) });
+  await expect(chips).toHaveCount(1);
+  await expect.poll(() => forwards(host)).toBe(forwarded + 6);
+
+  // Delayed (as the DevBackend's own user): a chip schedules its leave and stays.
+  await form.getByRole("switch", { name: "Joined" }).click();
+  await form.getByLabel("Sender").fill("@alice:dev.local");
+  await form.getByRole("checkbox", { name: "Send delayed" }).check();
+  await form.getByLabel("Delay in milliseconds").fill("60000");
+  await expect(form.getByRole("button", { name: "Schedule join", exact: true })).toBeVisible();
+  await host.story("sidepanel-devbackendview--timeline-rtc-member-delayed");
+  await form.getByRole("button", { name: `Schedule leave alice ${ids[1]}` }).click();
+  await expect.poll(async () => (await host.store(LAB)).delayed.length).toBe(1);
+  await expect(chips).toHaveCount(1);
 });
 
 test("image / audio form: sends an m.room.message with the chosen message type", async ({ host }) => {

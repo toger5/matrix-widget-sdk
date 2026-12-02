@@ -146,9 +146,9 @@ export function delayOf(delay: DelayDraft): { delayMs?: number; error?: string }
 /**
  * The last row of a send form: the "Delayed" checkbox, the delay in ms while on, and the submit
  * button. `update`: the form replaces a widget the room has, the button reads "Update widget"
- * ("Schedule update") in the warning look.
+ * ("Schedule update") in the warning look. `labels`: the button's text instead of "Send" / "Schedule".
  */
-export function DelayRow({ delay, onChange, update = false }: { delay: DelayDraft; onChange: (delay: DelayDraft) => void; update?: boolean }) {
+export function DelayRow({ delay, onChange, update = false, labels = { now: "Send", delayed: "Schedule" } }: { delay: DelayDraft; onChange: (delay: DelayDraft) => void; update?: boolean; labels?: { now: string; delayed: string } }) {
   return (
     <div className="inline-row">
       <Check on={delay.on} label="Send delayed" onChange={(on) => onChange({ ...delay, on })} />
@@ -161,7 +161,7 @@ export function DelayRow({ delay, onChange, update = false }: { delay: DelayDraf
       )}
       <span className="sp" />
       <Button kind={update ? "warning" : "primary"} sm icon={update ? "alert" : delay.on ? "clock" : "send"} type="submit">
-        {update ? (delay.on ? "Schedule update" : "Update widget") : delay.on ? "Schedule" : "Send"}
+        {update ? (delay.on ? "Schedule update" : "Update widget") : delay.on ? labels.delayed : labels.now}
       </Button>
     </div>
   );

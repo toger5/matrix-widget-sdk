@@ -127,6 +127,30 @@ A widget id is `<room id>|<widget key>`, e.g. `!room:example.org|m.widget/widget
 widget's key starts with `local:`. Assert on the hook rather than on the dev tools, which collapse
 and cap the data. Why the driver refused something is in the browser console (`log=`).
 
+### From another package of this repository
+
+A widget package's own Playwright config can start the host as a web server through its npm
+workspace name, run from the repository root, next to the widget's own dev server
+(`packages/timeline-widget/playwright.config.ts`):
+
+```ts
+webServer: [
+  { command: "npm run dev -w @matrix-widget-tools/widget-host", url: "http://localhost:5173", reuseExistingServer: true, timeout: 60_000, cwd: "../.." },
+  { command: "npm run dev", url: "http://localhost:5176", reuseExistingServer: true, timeout: 60_000 },
+],
+```
+
+The test then opens the host with the widget as `event`, so no seed file is needed
+(`packages/timeline-widget/e2e/load.spec.ts`):
+
+```ts
+const event = { type: "m.widget", state_key: "timeline", content: { name: "Timeline widget", url: "http://localhost:5176/", uses_widget_api: true } };
+await page.goto(`http://localhost:5173/?${new URLSearchParams({ event: JSON.stringify(event), autoload: "1", autoApprove: "1" })}`);
+await expect(page.frameLocator('iframe[src^="http://localhost:5176/"]').locator("#status")).toHaveText("ready");
+```
+
+The widget id is `!room:example.org|m.widget/timeline`, for the `window.widgetHost` calls above.
+
 Playwright's colour scheme emulation overrides, in Chromium, the scheme a widget iframe passes on:
 call `page.emulateMedia({ colorScheme: null })` to test what a widget sees
 ([`docs/widget-color-scheme.md`](../../docs/widget-color-scheme.md)).

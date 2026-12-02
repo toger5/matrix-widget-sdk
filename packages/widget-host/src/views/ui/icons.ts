@@ -47,6 +47,7 @@ export const ICONS = {
   phone: "<path d=\"M3 15c5-5 13-5 18 0l-2.5 3-3.5-1.5v-3a12 12 0 0 0-6 0v3L5.5 18z\"/>",
   monitor: "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>",
   message: "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>",
+  thread: "<path d=\"M21 11a2 2 0 0 1-2 2H9l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z\"/><path d=\"M3 9v10a2 2 0 0 0 2 2h9\"/>",
   terminal: "<path d=\"M4 17l6-5-6-5M12 19h8\"/>",
   chart: "<path d=\"M3 3v18h18M7 15l4-5 4 3 5-7\"/>",
   cpu: "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/><path d=\"M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3\"/>",

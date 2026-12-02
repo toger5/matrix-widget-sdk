@@ -81,6 +81,10 @@ The Dev tools of a Matrix account (`sidepanel-roomtoolsview--*`) are **not reach
 | `sidepanel-devbackendview--room-dropdown` | `devbackend.spec.ts` › room dropdown: select a room, add a room and open it in a new room panel |
 | `sidepanel-devbackendview--state` | `devbackendState.spec.ts` › send state and the state explorer: the sent event is listed by type and key (the state of a widget's write: › the state is read like a real room's) |
 | `sidepanel-devbackendview--timeline` | `devbackendTimeline.spec.ts` › message form: the event is added to the timeline and forwarded to the widget |
+| `sidepanel-devbackendview--timeline-thread` | `devbackendTimeline.spec.ts` › thread: “Reply in thread” fills in the root, the message is sent into the thread; a reply's button continues its thread |
+| `sidepanel-devbackendview--timeline-rtc-member` | `devbackendTimeline.spec.ts` › RTC member form: a join adds a chip and renews the member ID; a chip and the switch send leaves |
+| `sidepanel-devbackendview--timeline-rtc-member-joined` | `devbackendTimeline.spec.ts` › RTC member form: a join adds a chip and renews the member ID; a chip and the switch send leaves |
+| `sidepanel-devbackendview--timeline-rtc-member-delayed` | `devbackendTimeline.spec.ts` › RTC member form: a join adds a chip and renews the member ID; a chip and the switch send leaves (in the narrow SidePanel) |
 | `sidepanel-devbackendview--timeline-raw-json` | `devbackendTimeline.spec.ts` › raw JSON form: invalid JSON shows an error and sends nothing, a valid event is sent |
 | `sidepanel-devbackendview--timeline-delayed` | `devbackendTimeline.spec.ts` › delayed event: it is listed under “Scheduled”; “Cancel” drops it and “Send now” sends it |
 | `sidepanel-devbackendview--timeline-pagination-requested` | `devbackendTimeline.spec.ts` › a widget's pagination waits at the top of the events for “Resolve”: the generated messages reach the widget, then the start of the room |

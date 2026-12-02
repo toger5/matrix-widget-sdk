@@ -169,7 +169,9 @@
 .dt .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0; border-radius: 0; background: none; }
 .dt .field { grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 8px; }
 .dt .field-l { font-size: 11px; font-weight: 400; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dt .form .inline-row { gap: 6px; min-height: 26px; }
+.dt .form .inline-row { flex-wrap: wrap; gap: 4px 6px; min-height: 26px; }
+/* a send button that does not fit next to "Delayed" wraps to the right of the next line */
+.dt .form .inline-row > .btn:last-child { margin-left: auto; }
 .dt .check { width: 16px; height: 16px; border-radius: var(--r-1); }
 /* a disclosure inside a `.dt-sub` heading (the send form of a panel, a section of a tool box) */
 .dt-disc { height: 24px; display: inline-flex; align-items: center; gap: 5px; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
@@ -226,12 +228,26 @@
 .rdt-due { flex: none; display: inline-flex; align-items: center; gap: 3px; color: var(--warning); font-size: 11px; font-variant-numeric: tabular-nums; }
 .rdt-acts { flex: none; display: inline-flex; gap: 1px; margin-left: auto; }
 .rdt-acts .dt-ib { width: 22px; height: 22px; }
+/* an event row: the disclosure (the whole row but the action), then "Reply in thread" */
+.rdt-row { padding: 0 2px 0 0; gap: 2px; }
+.rdt-x { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 6px; padding-left: 4px; text-align: left; }
+.rdt-row > .dt-ib { flex: none; width: 22px; height: 22px; }
+.rdt-thread, .rdt-member-id { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.rdt-thread > .input, .rdt-member-id > .input { flex: 1; min-width: 0; }
+/* the RTC member form: the members it joined, chips that send their leave */
+.dt .field.rdt-joined { align-items: start; }
+.rdt-joined > .field-l { line-height: 24px; }
+.rdt-members { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.rdt-member { max-width: 100%; gap: 5px; color: var(--text); }
+.rdt-member > .ico { flex: none; color: var(--text-muted); }
+.rdt-member > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+.rdt-member > b { flex: none; font: 500 11px var(--font-mono); }
 .rdt-pag { height: auto; min-height: 24px; flex-wrap: wrap; row-gap: 2px; padding-block: 2px; background: color-mix(in srgb, var(--warning) 10%, transparent); box-shadow: inset 2px 0 0 var(--warning); }
 .rdt-pag > .ico { color: var(--warning); }
 .rdt-pag .input.narrow { width: 48px; }
 .rdt-pag label { display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); }
 .rdt-more { justify-content: center; color: var(--text-muted); }
 @container dtl (max-width: 420px) {
-  .msg-h > .rdt-p, .rdt-s > i { display: none; }
+  .msg-h > .rdt-p, .rdt-x > .rdt-p, .rdt-s > i { display: none; }
   .rdt-t { flex: 1 1 auto; max-width: 65%; }
 }

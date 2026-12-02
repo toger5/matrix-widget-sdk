@@ -71,6 +71,88 @@ export const Timeline: Story = {
   play: ({ canvasElement }) => fillMessage(canvasElement),
 };
 
+/** Timeline: "Reply in thread" on an event row puts its event ID (a thread reply's: its root) into "Thread" and focuses the body; the message is sent with an `m.thread` relation to it. */
+export const TimelineThread: Story = {
+  args: { roomTools: roomTools({ layout: TIMELINE_ONLY }) },
+  parameters: { size: [348, 560] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const events = await canvas.findByRole("list", { name: "Timeline events" });
+    within(events).getAllByRole("button", { name: "Reply in thread" })[0].click();
+    fillIn(await canvas.findByLabelText("Body"), "Replying in the thread");
+  },
+};
+
+/** "Send event" open on the RTC member form; joins a member for each `[sender, member ID]` (the form renews the ID after each), then puts `next` into "Member ID" (a random ID would change every render). */
+const joinMembers = async (canvasElement: HTMLElement, joins: [string, string][], next: string) => {
+  await openSendForm(canvasElement, "Timeline");
+  const canvas = within(canvasElement);
+  const memberId = await canvas.findByLabelText("Member ID");
+  for (const [sender, id] of joins) {
+    fillIn(canvas.getByLabelText("Sender"), sender);
+    fillIn(memberId, id);
+    canvas.getByRole("button", { name: "Join" }).click();
+    await canvas.findByRole("button", { name: `Leave ${sender.slice(1, sender.indexOf(":"))} ${id}` });
+  }
+  fillIn(memberId, next);
+};
+
+/**
+ * Timeline: the RTC member form, nothing joined yet. "Member ID" holds a random ID (`DEV` and 5
+ * letters or digits) with "New random member ID" next to it, "Slot ID" `m.call#ROOM`, the
+ * Joined/Left switch; the button reads "Join". No "Leave" row.
+ */
+export const TimelineRtcMember: Story = {
+  args: { roomTools: roomTools({ layout: TIMELINE_ONLY, sendForm: "rtcMember" }) },
+  parameters: { size: [348, 640] },
+  play: ({ canvasElement }) => joinMembers(canvasElement, [], "DEVA7K2Q"),
+};
+
+/**
+ * Timeline: three joins sent from the RTC member form, two devices of Alice, then (the sender
+ * changed) one of Bob. Each is a chip under "Leave" (localpart and member ID; the full user ID and
+ * the slot in its tooltip) that sends its member's leave as its user. "Member ID" holds the next
+ * random ID.
+ */
+export const TimelineRtcMemberJoined: Story = {
+  args: { roomTools: roomTools({ layout: TIMELINE_ONLY, sendForm: "rtcMember" }) },
+  parameters: { size: [348, 800] },
+  play: ({ canvasElement }) =>
+    joinMembers(
+      canvasElement,
+      [
+        ["@alice:dev.local", "DEVA7K2Q"],
+        ["@alice:dev.local", "DEVM4XRT"],
+        ["@bob:dev.local", "DEV9PLCW"],
+      ],
+      "DEVQ4K7Z",
+    ),
+};
+
+/**
+ * Timeline: the RTC member form in a wide panel (a column left of the list) with "Delayed" on, two
+ * devices of the DevBackend's own user (the only sender that can schedule): the button reads
+ * "Schedule join", the chips show a clock and schedule their leave (a chip stays until a leave is
+ * sent now).
+ */
+export const TimelineRtcMemberDelayed: Story = {
+  args: { roomTools: roomTools({ layout: TIMELINE_ONLY, sendForm: "rtcMember" }) },
+  parameters: { size: [720, 560] },
+  play: async ({ canvasElement }) => {
+    await joinMembers(
+      canvasElement,
+      [
+        ["@alice:dev.local", "DEVA7K2Q"],
+        ["@alice:dev.local", "DEVM4XRT"],
+      ],
+      "DEVQ4K7Z",
+    );
+    const toggle = within(canvasElement).getByRole("checkbox", { name: "Send delayed" });
+    await userEvent.click(toggle);
+    toggle.blur();
+  },
+};
+
 /** Timeline: send an event as raw JSON (`type`, `sender`, `content` in one editor). */
 export const TimelineRawJson: Story = {
   args: { roomTools: roomTools({ layout: TIMELINE_ONLY, sendForm: "raw" }) },
