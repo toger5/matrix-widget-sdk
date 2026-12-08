@@ -43,6 +43,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The widget MSC list behind the "are we widget yet" page is well formed (fails fast; the
+      # page itself is built into the dev site below, spec/are_we_widget_yet/README.md).
+      - run: node spec/are_we_widget_yet/overview.mjs --check
       # Toolchains, npm ci, wasm, host bindings, matrix-rust-sdk bindings (shared with release.yml).
       - id: setup
         uses: ./.github/actions/setup-web
@@ -78,7 +81,8 @@ jobs:
       # Every story has a row in e2e/stories.md, every story id named in docs and tests exists,
       # sketch stories follow their rules (packages/widget-host/e2e/tools/stories.mjs; no server).
       - run: npm run stories -w @matrix-widget-tools/widget-host
-      # The dev site: both host builds and the test widgets under one path (scripts/build-dev-site.mjs).
+      # The dev site: both host builds, the test widgets and the "are we widget yet" page
+      # (are-we-widget-yet/) under one path (scripts/build-dev-site.mjs).
       # Built on every run, so a pull request also checks that the sub-path build works.
       - name: Build the dev site
         run: npm run build:dev-site

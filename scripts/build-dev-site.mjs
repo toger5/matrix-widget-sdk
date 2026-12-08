@@ -14,6 +14,7 @@
 //   host/                      widget host on matrix-rust-sdk (the default build)
 //   host-js/                   widget host on matrix-js-sdk (`vite build --mode js`)
 //   widgets/new/, widgets/legacy/   the test widgets; the hosts' examples point here (`VITE_TEST_WIDGETS_URL`)
+//   are-we-widget-yet/         the state of every widget MSC (`spec/are_we_widget_yet`)
 // The compat wrapper is part of each host build (`host/widget_compatibility_wrapper/`).
 
 import { execFileSync } from "node:child_process";
@@ -65,6 +66,15 @@ const version = {
   commitUrl: repository ? `${server}/${repository}/commit/${commit}` : null,
   runUrl: repository && process.env.GITHUB_RUN_ID ? `${server}/${repository}/actions/runs/${process.env.GITHUB_RUN_ID}` : null,
 };
+// "Are we widget yet": one static page. In CI its links to repository files go to GitHub at the
+// built commit; locally they stay relative paths into the checkout.
+console.log(`==> spec/are_we_widget_yet -> ${base}are-we-widget-yet/`);
+execFileSync(process.execPath, [
+  join(root, "spec/are_we_widget_yet/overview.mjs"),
+  ...(repository ? ["--repo-url", `${server}/${repository}/blob/${commit}`] : []),
+  join(root, "spec/are_we_widget_yet/widget-mscs.md"),
+  join(out, "are-we-widget-yet/index.html"),
+], { stdio: "inherit" });
 const readmeUrl = repository ? `${server}/${repository}/blob/${commit}/packages/widget-host/README.md#configuration` : null;
 writeFileSync(join(out, "version.json"), `${JSON.stringify(version, null, 2)}\n`);
 writeFileSync(join(out, "index.html"), landingPage({ ...version, readmeUrl }));
@@ -115,6 +125,9 @@ function landingPage(v) {
     </ul>
     <p>URL parameters (<code>event</code>, <code>autoload</code>, <code>autoApprove</code>, <code>wrapper</code>, <code>log</code>, …) are listed in
       ${v.readmeUrl ? link(v.readmeUrl, "the host's README") : "the host's README (<code>packages/widget-host/README.md</code>)"}.</p>
+
+    <h2>Spec</h2>
+    <p>${link("are-we-widget-yet/", "Are we widget yet?")} Every widget MSC, its state and priority, and the feature it provides.</p>
 
     <h2>Test widgets</h2>
     <p>For the URL of a widget state event; they only work embedded in a widget host.</p>

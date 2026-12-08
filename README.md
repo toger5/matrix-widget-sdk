@@ -68,7 +68,9 @@ npm test          # compat wrapper and host unit tests
 ## The protocol in brief
 
 The spec texts are MSC4411 and MSC4412; changes and new MSC drafts are in
-[`spec/patch`](spec/patch/README.md). Every action, its capability and its backend method are in
+[`spec/patch`](spec/patch/README.md). Where every widget MSC stands (state, priority, who implements
+it) is on the page [Are we widget yet?](https://toger5.github.io/matrix-widget-sdk/are-we-widget-yet/),
+built from [`spec/are_we_widget_yet`](spec/are_we_widget_yet/README.md). Every action, its capability and its backend method are in
 [`docs/parity.md`](docs/parity.md); the naming scheme is
 [`docs/spec-appendix/capability-naming-proposal.md`](docs/spec-appendix/capability-naming-proposal.md).
 
@@ -153,6 +155,7 @@ CI builds a static site of the widget host and the test widgets (`npm run build:
 | `host-js/` | the same on matrix-js-sdk |
 | `widgets/new/`, `widgets/legacy/` | the test widgets (`VITE_TEST_WIDGETS_URL`, see [the host's README](packages/widget-host/README.md)) |
 | `host/widget_compatibility_wrapper/` | the compat wrapper |
+| `are-we-widget-yet/` | [Are we widget yet?](spec/are_we_widget_yet/README.md): the state of every widget MSC |
 
 A pull request gets the site as the artifact `dev-site` of its CI run, built for `/<repository>/`:
 `unzip dev-site.zip -d /tmp/site/matrix-widget-sdk`, `python3 -m http.server 8088 -d /tmp/site`.
