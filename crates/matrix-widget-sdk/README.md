@@ -73,7 +73,7 @@ initLogging("warn", "matrix_widget_sdk::client=trace");   // RUST_LOG-style filt
 ```
 
 `debug` prints one line per message, `trace` adds the bodies (credentials redacted). The levels
-are described in the [repository README](../../README.md#logging). From Rust, the client only
+are described in [`matrix-widget-logging`](../matrix-widget-logging/README.md#levels). From Rust, the client only
 emits `log` records; install any logger you like.
 
 ## How to use it (Rust)

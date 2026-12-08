@@ -27,7 +27,7 @@ More diagrams (legacy widgets, wire format, the actions crate, capabilities, tes
 | [`matrix-widget-sdk`](crates/matrix-widget-sdk) | widget side, wasm + JS | `WidgetClient`: the widget's session, every action as an async function. On `wasm32` also the `WidgetApi` JS class. |
 | [`matrix-widget-host-driver`](crates/matrix-widget-host-driver) | host side, optional UniFFI | `WidgetHostDriver`, one per rendered widget: handshake, capability checks, backend calls, room subscriptions; the widget state event parser. Its `cdylib` carries the UniFFI scaffolding of all three host crates. |
 | [`matrix-widget-host-backend-interface`](crates/matrix-widget-host-backend-interface) | host side, optional UniFFI | `MatrixBackend`, the trait a host implements once per Matrix SDK, shaped after matrix-rust-rtc's ([`docs/parity.md`](docs/parity.md)). Ships `InMemoryBackend`. |
-| [`matrix-widget-logging`](crates/matrix-widget-logging) | bindings only | The logger the bindings install, see [Logging](#logging). |
+| [`matrix-widget-logging`](crates/matrix-widget-logging) | bindings only | The logger the bindings install: levels, filters, log sink. |
 | [`uniffi-bindgen`](crates/uniffi-bindgen) | tooling | Generates Kotlin / Swift / Python bindings for the crates above. |
 
 | package | npm | what it is |
@@ -89,43 +89,6 @@ built from [`spec/are_we_widget_yet`](spec/are_we_widget_yet/README.md). Every a
 
 What is not supported, and why: [`docs/parity.md`](docs/parity.md), §6.
 
-## Logging
-
-All crates log through the Rust [`log`](https://docs.rs/log) facade.
-
-| you use | entry point | default without a call | records go to |
-|---|---|---|---|
-| widget, JavaScript (`matrix-widget-sdk` wasm) | `initLogging(level, filter?)` | `warn` | browser console |
-| host, JavaScript (`widget-host-bindings`) | `setupLogging(LogConfig.create({ level }))` | `warn` | browser console, and a `LogSink` |
-| host, Kotlin / Swift / Python | `setupLogging(LogConfig(level = ...))` | silent | logcat (tag `matrix-widget`) on Android, the unified log on iOS, stderr elsewhere, and a `LogSink` |
-| any crate from Rust | your own logger (`env_logger`, `tracing-log`, ...) | silent | wherever that logger writes |
-| compat wrapper page | `log_level=<level>` query parameter | `warn` | browser console, prefix `[widget-compat-wrapper]` |
-
-A native host is silent until it calls `setupLogging` (a library does not claim the process-wide
-logger unasked); a Rust logger the app installed first is kept.
-
-| level | what |
-|---|---|
-| `error` | a bug in this SDK |
-| `warn` | something was dropped or refused: a rejected message, a missing capability, a failed backend call, a timeout, a callback that threw |
-| `info` | the lifecycle: ready, capabilities requested / approved / revoked / used up |
-| `debug` | one line per message: action, kind and request id, never the body |
-| `trace` | the message bodies; credentials (OpenID and LiveKit tokens, TURN passwords) are `"<redacted>"` |
-
-`filter` overrides the level per target in `RUST_LOG` syntax; targets are module paths matched by
-prefix (`matrix_widget_host_driver`, `matrix_widget_host_backend_interface`, `matrix_widget_sdk`).
-
-```js
-import { LogConfig, LogLevel, setLogSink, setupLogging } from "@matrix-widget-sdk/host";
-setupLogging(LogConfig.create({ level: LogLevel.Info, filter: "matrix_widget_host_driver::driver=trace" }));
-setLogSink({ log: (record) => rageshake.append(`${record.target}: ${record.message}`) });   // optional
-```
-
-A `LogSink` receives every record that passes the filter; `writeToSystem = false` keeps them out of
-the platform log. On native platforms the sink runs on one dedicated thread and records are dropped
-(counted by `droppedLogRecordCount()`) when it cannot keep up. `clearLogSink()` removes it;
-`logEvent(level, target, message)` writes a line of your own.
-
 ## Development
 
 ```sh
@@ -135,6 +98,8 @@ cargo build --features uniffi -p matrix-widget-host-driver        # FFI scaffold
 cargo build --target wasm32-unknown-unknown -p matrix-widget-sdk
 npm run build                                                     # wasm, bindings and every web package
 ```
+
+Logging (levels, filters, a host log sink): [`matrix-widget-logging`](crates/matrix-widget-logging/README.md).
 
 `crates/matrix-widget-sdk/tests/loopback.rs` wires a `WidgetClient` to a `WidgetHostDriver` with an
 `InMemoryBackend` and walks through the whole protocol.
