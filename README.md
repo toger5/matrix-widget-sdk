@@ -153,6 +153,7 @@ CI builds a static site of the widget host and the test widgets (`npm run build:
 | `/` | landing page; `version.json`: commit, ref, build date, CI run |
 | `host/` | the widget host on matrix-rust-sdk; `host/?mode=memory` opens the DevBackend |
 | `host-js/` | the same on matrix-js-sdk |
+| `widgets/timeline/` | the [timeline widget](packages/timeline-widget/README.md) |
 | `widgets/new/`, `widgets/legacy/` | the test widgets (`VITE_TEST_WIDGETS_URL`, see [the host's README](packages/widget-host/README.md)) |
 | `host/widget_compatibility_wrapper/` | the compat wrapper |
 | `are-we-widget-yet/` | [Are we widget yet?](spec/are_we_widget_yet/README.md): the state of every widget MSC |

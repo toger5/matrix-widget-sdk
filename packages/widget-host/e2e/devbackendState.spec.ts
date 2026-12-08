@@ -110,7 +110,9 @@ test("the test widget form sends the three test widgets, its URL read-only; “U
 
   // The default form: the new test widget as m.widget under the first free widget ID. The URL cannot be edited, only copied.
   await expect(view.getByRole("button", { name: /^Send state form, / })).toHaveAccessibleName("Send state form, Test widget");
-  await expect(form.getByLabel("Test widget")).toHaveValue("m.widget");
+  await expect(form.getByLabel("Test widget")).toHaveValue("new");
+  // The test widget of every event type, then the timeline widget (packages/timeline-widget, its own dev server).
+  await expect(form.getByLabel("Test widget").getByRole("option")).toHaveText([/^m\.widget · new test widget$/, /msc4411\.widget · new test widget$/, /legacy test widget$/, /^m\.widget · timeline widget/]);
   await expect(form.getByLabel("Widget ID")).toHaveValue("widget-2");
   await expect(url).toHaveValue("http://localhost:5175/new/");
   await expect(url).not.toBeEditable();
@@ -128,7 +130,7 @@ test("the test widget form sends the three test widgets, its URL read-only; “U
   await expect(form.getByRole("button", { name: "Send" })).toHaveCount(0);
   await host.story("sidepanel-devbackendview-state--update-widget");
   // The same ID under another event type is another widget.
-  await form.getByLabel("Test widget").selectOption("org.matrix.msc4411.widget");
+  await form.getByLabel("Test widget").selectOption("msc4411");
   await expect(url).toHaveValue("http://localhost:5175/new/");
   await form.getByRole("button", { name: "Send" }).click();
   await expect(host.panels.getByTitle("3 widgets")).toBeVisible();
@@ -140,7 +142,7 @@ test("the test widget form sends the three test widgets, its URL read-only; “U
   await expect(host.tab("MSC4411 test widget")).toBeVisible();
 
   // The legacy test widget: its templated URL and the legacy fields, the account as its creator.
-  await form.getByLabel("Test widget").selectOption("im.vector.modular.widgets");
+  await form.getByLabel("Test widget").selectOption("legacy");
   await expect(url).toHaveValue(/^http:\/\/localhost:5175\/legacy\/\?title=\$title&/);
   await form.getByLabel("Widget ID").fill("legacy-2");
   await form.getByRole("button", { name: "Send" }).click();

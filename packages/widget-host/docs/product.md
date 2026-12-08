@@ -228,7 +228,7 @@ The panels:
 
 - State
   - send state (also delayed), with a menu of predefined forms. The default is the test widget form; then the shortcuts edit name, edit description, add member (DevBackend); the last option is raw JSON (type, state key, content).
-    - test widget: one of the three test widgets this app ships, one per event type (`m.widget` and `org.matrix.msc4411.widget`: the new test widget; `im.vector.modular.widgets`: the legacy test widget, with its templated URL), and the widget ID. The URL is shown read-only with a copy button: a test widget cannot be lost by editing its URL
+    - test widget: one of the three test widgets this app ships, one per event type (`m.widget` and `org.matrix.msc4411.widget`: the new test widget; `im.vector.modular.widgets`: the legacy test widget, with its templated URL), or the timeline widget (`packages/timeline-widget`, an example of a real widget; it has a dev server of its own on port 5176), and the widget ID. The URL is shown read-only with a copy button: a test widget cannot be lost by editing its URL
     - widget: any custom widget. Event type (`m.widget`, `org.matrix.msc4411.widget` or legacy `im.vector.modular.widgets`), widget ID, name, URL and, unless legacy, "uses the widget API". Starts empty
     - while the event type and widget ID of a widget form (test widget, widget, Element Call) name a widget the room already has, the send button reads "Update widget" in a warning look: sending replaces that widget
     - Element Call: a legacy `m.call` widget as Element Web describes its call widget, from the Element Call URL (default call.element.io), the call intent and the widget ID

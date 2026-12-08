@@ -20,6 +20,7 @@ import {
   buildWidgetEvent,
   freeWidgetId,
   newTestWidgetDraft,
+  testWidgetType,
   newWidgetDraft,
 } from "../forms/widgetForms";
 import { Button, Field } from "../ui/atoms";
@@ -112,7 +113,7 @@ export function SendStateForm({ mode, roomId, form: chosen, state, userId }: Pro
     }
   };
   /** The widget the shown widget form writes (event type and widget ID), if it is one. */
-  const target = form === "testWidget" ? testWidget : form === "widget" ? widget : form === "elementCall" ? { type: LEGACY_TYPE, stateKey: call.stateKey } : undefined;
+  const target = form === "testWidget" ? { type: testWidgetType(testWidget), stateKey: testWidget.stateKey } : form === "widget" ? widget : form === "elementCall" ? { type: LEGACY_TYPE, stateKey: call.stateKey } : undefined;
   const update = !!target && hasWidget(state, target.type, target.stateKey.trim());
   const submit = (e: FormEvent) => {
     e.preventDefault();

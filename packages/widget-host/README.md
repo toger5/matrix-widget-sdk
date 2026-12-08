@@ -87,6 +87,9 @@ Both implementations are type-checked and tested in every build.
 - **`VITE_TEST_WIDGETS_URL`:** where the test widgets are served (trailing slash; absolute, or
   relative to the base). Default `http://localhost:5175/`. The [dev site](../../README.md#dev-site-github-pages)
   sets it (`scripts/build-dev-site.mjs`).
+- **`VITE_TIMELINE_WIDGET_URL`:** where the [timeline widget](../timeline-widget/README.md) is
+  served, the last entry of the "Test widget" forms (same rules). Default `http://localhost:5176/`,
+  its own dev server: `npm run dev -w @matrix-widget-tools/timeline-widget`.
 
 The host builds `../widget-compat-wrapper/src` into a second page, `/widget_compatibility_wrapper/`,
 and loads legacy widgets (`im.vector.modular.widgets`) through it.

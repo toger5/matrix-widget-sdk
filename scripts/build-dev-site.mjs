@@ -14,6 +14,8 @@
 //   host/                      widget host on matrix-rust-sdk (the default build)
 //   host-js/                   widget host on matrix-js-sdk (`vite build --mode js`)
 //   widgets/new/, widgets/legacy/   the test widgets; the hosts' examples point here (`VITE_TEST_WIDGETS_URL`)
+//   widgets/timeline/          the timeline widget (`packages/timeline-widget`); below `widgets/`, the one
+//                              directory of its own origin the host loads widgets from
 //   are-we-widget-yet/         the state of every widget MSC (`spec/are_we_widget_yet`)
 // The compat wrapper is part of each host build (`host/widget_compatibility_wrapper/`).
 
@@ -49,8 +51,10 @@ const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8"
 
 mkdirSync(out, { recursive: true });
 viteBuild("test-widgets", "widgets");
+// After the test widgets: their build empties `widgets/`.
+viteBuild("timeline-widget", "widgets/timeline");
 // A path, resolved against the host's own base URL by `src/exampleWidgets.ts`.
-const widgets = { VITE_TEST_WIDGETS_URL: `${base}widgets/` };
+const widgets = { VITE_TEST_WIDGETS_URL: `${base}widgets/`, VITE_TIMELINE_WIDGET_URL: `${base}widgets/timeline/` };
 viteBuild("widget-host", "host", [], widgets);
 viteBuild("widget-host", "host-js", ["--mode", "js"], widgets);
 
@@ -117,6 +121,7 @@ function landingPage(v) {
       <li><strong>matrix-rust-sdk</strong> (the default build):
         ${link("host/?mode=memory", "DevBackend")} (a mocked room with both test widgets, no homeserver) ·
         ${link("host/?autoload=1", "open the MSC4412 test widget")} ·
+        <a data-widget="widgets/timeline/" data-name="Timeline widget" href="host/?mode=memory">open the timeline widget</a> ·
         ${link("host/", "log in")}</li>
       <li><strong>matrix-js-sdk</strong>:
         ${link("host-js/?mode=memory", "DevBackend")} ·
@@ -133,6 +138,7 @@ function landingPage(v) {
     <p>For the URL of a widget state event; they only work embedded in a widget host.</p>
     <ul>
       <li>MSC4412 widget (matrix-widget-sdk), for an <code>m.widget</code> event: ${url("widgets/new/")}</li>
+      <li>Timeline widget (matrix-widget-sdk, React), for an <code>m.widget</code> event: ${url("widgets/timeline/")}</li>
       <li>Legacy widget (matrix-widget-api), for an <code>im.vector.modular.widgets</code> event: ${url("widgets/legacy/?widgetId=$matrix_widget_id")}</li>
       <li>The compat wrapper the host runs legacy widgets in: ${url("host/widget_compatibility_wrapper/")} (another copy on this origin can be chosen with <code>?wrapper=</code>)</li>
     </ul>
@@ -145,6 +151,12 @@ function landingPage(v) {
 
     <script>
       for (const el of document.querySelectorAll("[data-url]")) el.textContent = new URL(el.dataset.url, location.href).href;
+      // A widget of this site, opened in the host's DevBackend: its state event needs the absolute URL.
+      for (const el of document.querySelectorAll("a[data-widget]")) {
+        const content = { name: el.dataset.name, url: new URL(el.dataset.widget, location.href).href, uses_widget_api: true };
+        const event = { type: "m.widget", state_key: "timeline", content };
+        el.href = "host/?" + new URLSearchParams({ event: JSON.stringify(event), autoload: "1", autoApprove: "1" });
+      }
     </script>
   </body>
 </html>

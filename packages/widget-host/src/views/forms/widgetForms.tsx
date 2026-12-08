@@ -106,19 +106,20 @@ export function WidgetFields({ draft, onChange, locked = false }: { draft: Widge
 // ---------------------------------------------------------------------------------------------
 // The test widget form
 
-/** A test widget: which of `TEST_WIDGETS` (by its event type) under which widget ID. Name and URL are the test widget's. */
+/** A test widget: which of `TEST_WIDGETS` (by its `id`) under which widget ID. Name and URL are the test widget's. */
 export interface TestWidgetDraft {
-  type: string;
+  widget: string;
   stateKey: string;
 }
 
 /** A new test widget: the new test widget as `m.widget`. */
-export const newTestWidgetDraft = (stateKey: string): TestWidgetDraft => ({ type: TEST_WIDGETS[0].type, stateKey });
+export const newTestWidgetDraft = (stateKey: string): TestWidgetDraft => ({ widget: TEST_WIDGETS[0].id, stateKey });
 
-/** The test widget of this event type. */
-const testWidgetOf = (type: string): StateEvent => TEST_WIDGETS.find((w) => w.type === type) ?? TEST_WIDGETS[0];
+/** The state event of the test widget with this id. */
+const testWidgetOf = (id: string): StateEvent => (TEST_WIDGETS.find((w) => w.id === id) ?? TEST_WIDGETS[0]).event;
 
-const testWidgetLabel = (type: string) => `${type} · ${type === LEGACY_TYPE ? "legacy" : "new"} test widget`;
+/** The event type a test widget draft writes. */
+export const testWidgetType = (draft: TestWidgetDraft): string => testWidgetOf(draft.widget).type;
 
 /**
  * The state event of a test widget draft, or what is wrong with it. The URL is not checked: the
@@ -128,26 +129,26 @@ const testWidgetLabel = (type: string) => `${type} · ${type === LEGACY_TYPE ? "
 export function buildTestWidgetEvent(draft: TestWidgetDraft, userId?: string): StateEvent | string {
   const stateKey = draft.stateKey.trim();
   if (!stateKey) return "The widget ID is missing.";
-  const { type, content } = testWidgetOf(draft.type);
+  const { type, content } = testWidgetOf(draft.widget);
   return { type, state_key: stateKey, content: { ...content, ...(type === LEGACY_TYPE && userId ? { creatorUserId: userId } : {}) } };
 }
 
 /**
- * The fields of the test widget form: only the test widget (one per event type) and the widget
+ * The fields of the test widget form: only the test widget (`TEST_WIDGETS`) and the widget
  * ID can be chosen. The URL is shown read-only with a copy button, so a test widget cannot be lost
  * by editing it.
  */
 export function TestWidgetFields({ draft, onChange }: { draft: TestWidgetDraft; onChange: (draft: TestWidgetDraft) => void }) {
   const dispatch = useDispatch();
   const urlLabel = useId();
-  const url = String(testWidgetOf(draft.type).content.url);
+  const url = String(testWidgetOf(draft.widget).content.url);
   return (
     <>
       <Field label="Test widget">
-        <select className="input mono" value={draft.type} onChange={(e) => onChange({ ...draft, type: e.target.value })}>
-          {TEST_WIDGETS.map(({ type }) => (
-            <option key={type} value={type}>
-              {testWidgetLabel(type)}
+        <select className="input mono" value={draft.widget} onChange={(e) => onChange({ ...draft, widget: e.target.value })}>
+          {TEST_WIDGETS.map(({ id, label, event }) => (
+            <option key={id} value={id}>
+              {event.type} · {label}
             </option>
           ))}
         </select>

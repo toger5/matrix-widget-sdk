@@ -43,5 +43,34 @@ export const EXAMPLE_LEGACY: StateEvent = {
   },
 };
 
-/** The test widgets of the "Test widget" form, one per widget event type (in the order of `WIDGET_EVENT_TYPES`). */
-export const TEST_WIDGETS: StateEvent[] = [EXAMPLE_NEW, EXAMPLE_MSC4411, EXAMPLE_LEGACY];
+/**
+ * Where the timeline widget (`packages/timeline-widget`) is served, with a trailing slash:
+ * `VITE_TIMELINE_WIDGET_URL` at build time (resolved like `VITE_TEST_WIDGETS_URL`; the dev site
+ * serves it below the test widgets), else its dev server (`npm run dev -w @matrix-widget-tools/timeline-widget`).
+ */
+export const TIMELINE_WIDGET_URL = new URL(
+  import.meta.env.VITE_TIMELINE_WIDGET_URL || "http://localhost:5176/",
+  new URL(import.meta.env.BASE_URL, globalThis.location?.origin ?? "http://localhost"),
+).href;
+
+/** The timeline widget: an example of a real widget on matrix-widget-sdk. Not part of `npm run dev`. */
+export const EXAMPLE_TIMELINE: StateEvent = {
+  type: "m.widget",
+  state_key: "timeline",
+  content: { name: "Timeline widget", url: TIMELINE_WIDGET_URL, uses_widget_api: true },
+};
+
+/** A widget of the "Test widget" form: `id` is what the form's draft names it by, `label` what the form adds to the event type. */
+export interface TestWidget {
+  id: string;
+  label: string;
+  event: StateEvent;
+}
+
+/** The widgets of the "Test widget" form: the test widget of every widget event type (in the order of `WIDGET_EVENT_TYPES`), then the example widgets. */
+export const TEST_WIDGETS: TestWidget[] = [
+  { id: "new", label: "new test widget", event: EXAMPLE_NEW },
+  { id: "msc4411", label: "new test widget", event: EXAMPLE_MSC4411 },
+  { id: "legacy", label: "legacy test widget", event: EXAMPLE_LEGACY },
+  { id: "timeline", label: "timeline widget (port 5176)", event: EXAMPLE_TIMELINE },
+];
